@@ -1,0 +1,239 @@
+{
+  "doctype": "DocType",
+  "name": "Rental Reservation",
+  "module": "Equipment Rental",
+  "engine": "InnoDB",
+  "autoname": "naming_series:",
+  "is_submittable": 1,
+  "fields": [
+    {
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "label": "Series",
+      "options": "RES-.YYYY.-.#####",
+      "default": "RES-.YYYY.-.#####",
+      "reqd": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Customer",
+      "options": "Customer",
+      "reqd": 1
+    },
+    {
+      "fieldname": "booking_source",
+      "fieldtype": "Select",
+      "label": "Booking Source",
+      "options": "Internal Desk\nWebsite Checkout\nAI Agent / MCP",
+      "default": "Internal Desk"
+    },
+    {
+      "fieldname": "event_code",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Event Code",
+      "options": "Cost Center"
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "options": "Soft Hold\nConfirmed\nDispatched\nPartially Returned\nReturned\nCancelled",
+      "default": "Soft Hold"
+    },
+    {
+      "fieldname": "pre_staged",
+      "fieldtype": "Check",
+      "label": "Pre-Staged",
+      "default": "0"
+    },
+    {
+      "fieldname": "payment_cleared",
+      "fieldtype": "Check",
+      "label": "Payment Cleared",
+      "default": "0"
+    },
+    {
+      "fieldname": "load_out_datetime",
+      "fieldtype": "Datetime",
+      "in_list_view": 1,
+      "label": "Load-Out Datetime",
+      "reqd": 1
+    },
+    {
+      "fieldname": "show_end_datetime",
+      "fieldtype": "Datetime",
+      "in_list_view": 1,
+      "label": "Show End Datetime",
+      "reqd": 1
+    },
+    {
+      "fieldname": "ready_again_datetime",
+      "fieldtype": "Datetime",
+      "label": "Ready Again Datetime",
+      "read_only": 1
+    },
+    {
+      "fieldname": "valid_until",
+      "fieldtype": "Date",
+      "label": "Soft Hold Valid Until"
+    },
+    {
+      "fieldname": "items",
+      "fieldtype": "Table",
+      "label": "Items",
+      "options": "Rental Reservation Item",
+      "reqd": 1
+    },
+    {
+      "fieldname": "delivery_crew_size",
+      "fieldtype": "Select",
+      "label": "Delivery Crew Size",
+      "options": "1 Person\n2 Persons",
+      "default": "1 Person"
+    },
+    {
+      "fieldname": "delivery_roundtrip_hours",
+      "fieldtype": "Float",
+      "label": "Delivery Round-Trip Hours",
+      "default": "0"
+    },
+    {
+      "fieldname": "pickup_roundtrip_hours",
+      "fieldtype": "Float",
+      "label": "Pickup Round-Trip Hours",
+      "default": "0"
+    },
+    {
+      "fieldname": "requires_hired_truck",
+      "fieldtype": "Check",
+      "label": "Requires Hired Covered Truck",
+      "default": "0"
+    },
+    {
+      "fieldname": "truck_hire_po",
+      "fieldtype": "Link",
+      "label": "Truck Hire PO",
+      "options": "Purchase Order"
+    },
+    {
+      "fieldname": "ppe_required",
+      "fieldtype": "Check",
+      "label": "Mandatory PPE Required",
+      "default": "0"
+    },
+    {
+      "fieldname": "delivery_instructions",
+      "fieldtype": "Small Text",
+      "label": "Delivery & Site Access Instructions"
+    },
+    {
+      "fieldname": "instructions_acknowledged_by",
+      "fieldtype": "Link",
+      "label": "Instructions Acknowledged By",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "instructions_acknowledged_at",
+      "fieldtype": "Datetime",
+      "label": "Instructions Acknowledged At",
+      "read_only": 1
+    },
+    {
+      "fieldname": "client_signed_by",
+      "fieldtype": "Data",
+      "label": "Client Signed By"
+    },
+    {
+      "fieldname": "client_signature",
+      "fieldtype": "Signature",
+      "label": "Client Delivery Signature"
+    },
+    {
+      "fieldname": "client_signed_at",
+      "fieldtype": "Datetime",
+      "label": "Client Signed At",
+      "read_only": 1
+    },
+    {
+      "fieldname": "unattended_drop_photo",
+      "fieldtype": "Attach Image",
+      "label": "Unattended Dock Drop Photo"
+    },
+    {
+      "fieldname": "customer_rating",
+      "fieldtype": "Rating",
+      "label": "Customer Rating (1-5 Stars)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "customer_feedback",
+      "fieldtype": "Small Text",
+      "label": "Customer Feedback",
+      "read_only": 1
+    },
+    {
+      "fieldname": "feedback_submitted_at",
+      "fieldtype": "Datetime",
+      "label": "Feedback Submitted At",
+      "read_only": 1
+    },
+    {
+      "fieldname": "feedback_token",
+      "fieldtype": "Data",
+      "hidden": 1,
+      "label": "Feedback Token"
+    },
+    {
+      "fieldname": "total_prep_mins",
+      "fieldtype": "Float",
+      "label": "Total Prep Mins",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_checkin_mins",
+      "fieldtype": "Float",
+      "label": "Total Check-In Mins",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reference_doctype",
+      "fieldtype": "Link",
+      "label": "Reference DocType",
+      "options": "DocType",
+      "read_only": 1
+    },
+    {
+      "fieldname": "reference_name",
+      "fieldtype": "Dynamic Link",
+      "label": "Reference Name",
+      "options": "reference_doctype",
+      "read_only": 1
+    },
+    {
+      "fieldname": "amended_from",
+      "fieldtype": "Link",
+      "label": "Amended From",
+      "no_copy": 1,
+      "options": "Rental Reservation",
+      "print_hide": 1,
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "amend": 1,
+      "cancel": 1,
+      "create": 1,
+      "delete": 1,
+      "read": 1,
+      "role": "System Manager",
+      "submit": 1,
+      "write": 1
+    }
+  ]
+}
