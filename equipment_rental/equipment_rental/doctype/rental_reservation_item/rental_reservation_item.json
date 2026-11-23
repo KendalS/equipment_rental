@@ -33,21 +33,24 @@
       "fieldtype": "Float",
       "in_list_view": 1,
       "label": "Returned Qty",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "damaged_qty",
       "fieldtype": "Float",
       "in_list_view": 1,
       "label": "Damaged Qty",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "outstanding_qty",
       "fieldtype": "Float",
       "in_list_view": 1,
       "label": "Outstanding Qty",
-      "read_only": 1
+      "read_only": 1,
+      "allow_on_submit": 1
     },
     {
       "fieldname": "available_at_booking",
@@ -66,48 +69,56 @@
       "fieldtype": "Select",
       "label": "Shortage Action",
       "options": "None\nTurnaround Buffer Pull\nManufacture New Fleet Stock\nPurchase New Fleet Stock\nSub-Hire from Supplier",
-      "default": "None"
+      "default": "None",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "sub_hired_qty",
       "fieldtype": "Float",
       "label": "Sub-Hired Qty",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "is_special_subhire",
       "fieldtype": "Check",
       "label": "Is Special Sub-Hire",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "subhire_supplier",
       "fieldtype": "Link",
       "label": "Sub-Hire Supplier",
-      "options": "Supplier"
+      "options": "Supplier",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "subhire_po",
       "fieldtype": "Link",
       "label": "Sub-Hire PO",
-      "options": "Purchase Order"
+      "options": "Purchase Order",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "compatibility_verified",
       "fieldtype": "Check",
       "label": "Compatibility & QC Verified",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "qc_inspection_notes",
       "fieldtype": "Small Text",
-      "label": "QC Inspection Notes"
+      "label": "QC Inspection Notes",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "serial_no",
       "fieldtype": "Link",
       "label": "Serial No",
-      "options": "Serial No"
+      "options": "Serial No",
+      "allow_on_submit": 1
     }
   ]
 }

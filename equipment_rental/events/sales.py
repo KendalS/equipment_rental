@@ -31,7 +31,7 @@ def upsert_rental_reservation(doc, method=None):
         if old.docstatus == 1: old.cancel()
     res_doc = frappe.new_doc("Rental Reservation")
     res_doc.update({"customer": customer, "booking_source": doc.get("booking_source") or "Internal Desk", "event_code": doc.get("event_code"), "status": "Soft Hold" if doc.doctype == "Quotation" else "Confirmed", "load_out_datetime": doc.load_out_datetime, "show_end_datetime": doc.show_end_datetime, "valid_until": doc.get("valid_till") if doc.doctype == "Quotation" else None, "delivery_crew_size": doc.get("delivery_crew_size") or "1 Person", "delivery_roundtrip_hours": flt(doc.get("delivery_roundtrip_hours")), "pickup_roundtrip_hours": flt(doc.get("pickup_roundtrip_hours")), "requires_hired_truck": doc.get("requires_hired_truck") or 0, "ppe_required": doc.get("ppe_required") or 0, "delivery_instructions": doc.get("delivery_instructions"), "reference_doctype": doc.doctype, "reference_name": doc.name})
-    warnings =
+    warnings = []
     for comp in explode_items_to_components(raw):
         conf = flt(get_available_qty(comp["item_code"], doc.load_out_datetime, doc.show_end_datetime)["confirmed_available"])
         short = max(0.0, flt(comp["qty"]) - conf)

@@ -42,19 +42,22 @@
       "in_list_view": 1,
       "label": "Status",
       "options": "Soft Hold\nConfirmed\nDispatched\nPartially Returned\nReturned\nCancelled",
-      "default": "Soft Hold"
+      "default": "Soft Hold",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "pre_staged",
       "fieldtype": "Check",
       "label": "Pre-Staged",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "payment_cleared",
       "fieldtype": "Check",
       "label": "Payment Cleared",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "load_out_datetime",
@@ -93,100 +96,117 @@
       "fieldtype": "Select",
       "label": "Delivery Crew Size",
       "options": "1 Person\n2 Persons",
-      "default": "1 Person"
+      "default": "1 Person",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "delivery_roundtrip_hours",
       "fieldtype": "Float",
       "label": "Delivery Round-Trip Hours",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "pickup_roundtrip_hours",
       "fieldtype": "Float",
       "label": "Pickup Round-Trip Hours",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "requires_hired_truck",
       "fieldtype": "Check",
       "label": "Requires Hired Covered Truck",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "truck_hire_po",
       "fieldtype": "Link",
       "label": "Truck Hire PO",
-      "options": "Purchase Order"
+      "options": "Purchase Order",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "ppe_required",
       "fieldtype": "Check",
       "label": "Mandatory PPE Required",
-      "default": "0"
+      "default": "0",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "delivery_instructions",
       "fieldtype": "Small Text",
-      "label": "Delivery & Site Access Instructions"
+      "label": "Delivery & Site Access Instructions",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "instructions_acknowledged_by",
       "fieldtype": "Link",
       "label": "Instructions Acknowledged By",
       "options": "User",
-      "read_only": 1
+      "read_only": 1,
+      "allow_on_submit": 1
     },
     {
       "fieldname": "instructions_acknowledged_at",
       "fieldtype": "Datetime",
       "label": "Instructions Acknowledged At",
-      "read_only": 1
+      "read_only": 1,
+      "allow_on_submit": 1
     },
     {
       "fieldname": "client_signed_by",
       "fieldtype": "Data",
-      "label": "Client Signed By"
+      "label": "Client Signed By",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "client_signature",
       "fieldtype": "Signature",
-      "label": "Client Delivery Signature"
+      "label": "Client Delivery Signature",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "client_signed_at",
       "fieldtype": "Datetime",
       "label": "Client Signed At",
-      "read_only": 1
+      "read_only": 1,
+      "allow_on_submit": 1
     },
     {
       "fieldname": "unattended_drop_photo",
       "fieldtype": "Attach Image",
-      "label": "Unattended Dock Drop Photo"
+      "label": "Unattended Dock Drop Photo",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "customer_rating",
       "fieldtype": "Rating",
       "label": "Customer Rating (1-5 Stars)",
-      "read_only": 1
+      "read_only": 1,
+      "allow_on_submit": 1
     },
     {
       "fieldname": "customer_feedback",
       "fieldtype": "Small Text",
       "label": "Customer Feedback",
-      "read_only": 1
+      "read_only": 1,
+      "allow_on_submit": 1
     },
     {
       "fieldname": "feedback_submitted_at",
       "fieldtype": "Datetime",
       "label": "Feedback Submitted At",
-      "read_only": 1
+      "read_only": 1,
+      "allow_on_submit": 1
     },
     {
       "fieldname": "feedback_token",
       "fieldtype": "Data",
       "hidden": 1,
-      "label": "Feedback Token"
+      "label": "Feedback Token",
+      "allow_on_submit": 1
     },
     {
       "fieldname": "total_prep_mins",
