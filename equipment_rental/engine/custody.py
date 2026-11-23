@@ -45,7 +45,14 @@ def return_reservation(reservation_name, return_lines):
     for row in doc.items:
         line = by_item.get(row.item_code, {})
         good, dmg = flt(line.get("good_qty")), flt(line.get("damaged_qty"))
-        if good > 0:
+        owned_cap = max(0.0, flt(row.qty) - flt(row.sub_hired_qty) - flt(row.returned_qty) - flt(row.damaged_qty))
+        stock_dmg = min(dmg, owned_cap)
+        stock_good = min(good, max(0.0, owned_cap - stock_dmg))
+        if stock_good > 0:
+            se.append("items", {"item_code": row.item_code, "s_warehouse": settings.on_hire_warehouse, "t_warehouse": settings.default_rental_warehouse, "qty": stock_good, "cost_center": doc.event_code})
+        if stock_dmg > 0:
+            se.append("items", {"item_code": row.item_code, "s_warehouse": settings.on_hire_warehouse, "t_warehouse": settings.quarantine_warehouse, "qty": stock_dmg, "cost_center": doc.event_code})
+        if False and good > 0:
             se.append("items", {"item_code": row.item_code, "s_warehouse": settings.on_hire_warehouse, "t_warehouse": settings.default_rental_warehouse, "qty": good, "cost_center": doc.event_code})
         if dmg > 0:
             se.append("items", {"item_code": row.item_code, "s_warehouse": settings.on_hire_warehouse, "t_warehouse": settings.quarantine_warehouse, "qty": dmg, "cost_center": doc.event_code})
