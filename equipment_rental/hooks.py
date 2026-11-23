@@ -1,6 +1,6 @@
 app_name = "equipment_rental"
 app_title = "Equipment Rental"
-app_publisher = "Kendal Scott"
+app_publisher = "Kendal"
 app_description = "Time-phased equipment rental reservations, duration pricing, and workshop dispatch for ERPNext"
 app_email = "kendal.scott@gmail.com"
 app_license = "mit"
