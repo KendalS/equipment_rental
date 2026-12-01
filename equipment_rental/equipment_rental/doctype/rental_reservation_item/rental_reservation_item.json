@@ -1,124 +1,176 @@
 {
-  "doctype": "DocType",
-  "name": "Rental Reservation Item",
-  "module": "Equipment Rental",
-  "engine": "InnoDB",
-  "istable": 1,
-  "editable_grid": 1,
-  "fields": [
-    {
-      "fieldname": "item_code",
-      "fieldtype": "Link",
-      "in_list_view": 1,
-      "label": "Item Code",
-      "options": "Item",
-      "reqd": 1
-    },
-    {
-      "fieldname": "source_bundle",
-      "fieldtype": "Link",
-      "label": "Source Bundle",
-      "options": "Product Bundle",
-      "read_only": 1
-    },
-    {
-      "fieldname": "qty",
-      "fieldtype": "Float",
-      "in_list_view": 1,
-      "label": "Qty",
-      "reqd": 1
-    },
-    {
-      "fieldname": "returned_qty",
-      "fieldtype": "Float",
-      "in_list_view": 1,
-      "label": "Returned Qty",
-      "default": "0",
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "damaged_qty",
-      "fieldtype": "Float",
-      "in_list_view": 1,
-      "label": "Damaged Qty",
-      "default": "0",
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "outstanding_qty",
-      "fieldtype": "Float",
-      "in_list_view": 1,
-      "label": "Outstanding Qty",
-      "read_only": 1,
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "available_at_booking",
-      "fieldtype": "Float",
-      "label": "Available at Booking",
-      "read_only": 1
-    },
-    {
-      "fieldname": "shortage_qty",
-      "fieldtype": "Float",
-      "label": "Shortage Qty",
-      "read_only": 1
-    },
-    {
-      "fieldname": "shortage_action",
-      "fieldtype": "Select",
-      "label": "Shortage Action",
-      "options": "None\nTurnaround Buffer Pull\nManufacture New Fleet Stock\nPurchase New Fleet Stock\nSub-Hire from Supplier",
-      "default": "None",
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "sub_hired_qty",
-      "fieldtype": "Float",
-      "label": "Sub-Hired Qty",
-      "default": "0",
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "is_special_subhire",
-      "fieldtype": "Check",
-      "label": "Is Special Sub-Hire",
-      "default": "0",
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "subhire_supplier",
-      "fieldtype": "Link",
-      "label": "Sub-Hire Supplier",
-      "options": "Supplier",
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "subhire_po",
-      "fieldtype": "Link",
-      "label": "Sub-Hire PO",
-      "options": "Purchase Order",
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "compatibility_verified",
-      "fieldtype": "Check",
-      "label": "Compatibility & QC Verified",
-      "default": "0",
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "qc_inspection_notes",
-      "fieldtype": "Small Text",
-      "label": "QC Inspection Notes",
-      "allow_on_submit": 1
-    },
-    {
-      "fieldname": "serial_no",
-      "fieldtype": "Link",
-      "label": "Serial No",
-      "options": "Serial No",
-      "allow_on_submit": 1
-    }
-  ]
+ "actions": [],
+ "creation": "2026-11-23 16:57:48.507532",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "item_code",
+  "qty",
+  "qty",
+  "daily_rate",
+  "weekly_rate",
+  "discount_pct",
+  "discount_pct",
+  "estimated_amount",
+  "estimated_amount",
+  "sec_ret_log",
+  "sec_ret_log",
+  "returned_qty",
+  "returned_qty",
+  "damaged_qty",
+  "damaged_qty",
+  "outstanding_qty",
+  "outstanding_qty"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "bold": 1,
+   "columns": 1,
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "returned_qty",
+   "fieldtype": "Float",
+   "label": "Returned Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "damaged_qty",
+   "fieldtype": "Float",
+   "label": "Damaged Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "outstanding_qty",
+   "fieldtype": "Float",
+   "label": "Outstanding Qty",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "columns": 1,
+   "fieldname": "daily_rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Daily Rate"
+  },
+  {
+   "bold": 1,
+   "columns": 2,
+   "fieldname": "discount_pct",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Discount %"
+  },
+  {
+   "columns": 2,
+   "fieldname": "estimated_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Estimated Amount",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "columns": 1,
+   "fieldname": "weekly_rate",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Weekly Rate"
+  },
+  {
+   "fieldname": "sec_ret_log",
+   "fieldtype": "Section Break",
+   "label": "Return & Condition Record"
+  },
+  {
+   "columns": 3,
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "bold": 1,
+   "columns": 1,
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty",
+   "reqd": 1
+  },
+  {
+   "bold": 1,
+   "columns": 2,
+   "fieldname": "discount_pct",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Discount %"
+  },
+  {
+   "columns": 2,
+   "fieldname": "estimated_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Estimated Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_ret_log",
+   "fieldtype": "Section Break",
+   "label": "Return & Condition Record"
+  },
+  {
+   "default": "0",
+   "fieldname": "returned_qty",
+   "fieldtype": "Float",
+   "label": "Returned Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "damaged_qty",
+   "fieldtype": "Float",
+   "label": "Damaged Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "outstanding_qty",
+   "fieldtype": "Float",
+   "label": "Outstanding Qty",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-11-23 20:19:12.444178",
+ "modified_by": "Administrator",
+ "module": "Equipment Rental",
+ "name": "Rental Reservation Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
 }

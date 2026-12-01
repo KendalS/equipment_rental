@@ -1,0 +1,24 @@
+{
+  "creation": "2026-11-23 20:45:00.000000",
+  "doctype": "Page",
+  "icon": "grid",
+  "modified": "2026-11-23 20:45:00.000000",
+  "modified_by": "Administrator",
+  "module": "Equipment Rental",
+  "name": "fleet-availability-heatmap",
+  "owner": "Administrator",
+  "page_name": "fleet-availability-heatmap",
+  "roles": [
+    {
+      "role": "System Manager"
+    },
+    {
+      "role": "Sales User"
+    },
+    {
+      "role": "Stock User"
+    }
+  ],
+  "standard": "Yes",
+  "title": "Fleet Availability Heatmap"
+}

@@ -19,9 +19,9 @@ def dispatch_reservation(reservation_name, client_signed_by=None, client_signatu
     settings = frappe.get_single("Rental Settings")
     company = frappe.defaults.get_global_default("company") or frappe.db.get_value("Company", {}, "name")
     se = frappe.new_doc("Stock Entry")
-    se.update({"stock_entry_type": "Material Transfer", "company": company, "remarks": f"Rental Dispatch {doc.name}"})
+    se.update({"stock_entry_type": "Material Transfer", "company": company, "remarks": f"Rental Dispatch {doc.name}", "rental_reservation": doc.name})
     for row in doc.items:
-        qty = flt(row.qty) - flt(row.sub_hired_qty)
+        qty = flt(row.qty) - flt(getattr(row, 'subhire_qty', 0) or getattr(row, 'sub_hired_qty', 0))
         if qty > 0:
             se.append("items", {"item_code": row.item_code, "s_warehouse": settings.default_rental_warehouse, "t_warehouse": settings.on_hire_warehouse, "qty": qty, "cost_center": doc.event_code})
     if se.items:
@@ -39,26 +39,25 @@ def return_reservation(reservation_name, return_lines):
     settings = frappe.get_single("Rental Settings")
     company = frappe.defaults.get_global_default("company") or frappe.db.get_value("Company", {}, "name")
     se = frappe.new_doc("Stock Entry")
-    se.update({"stock_entry_type": "Material Transfer", "company": company, "remarks": f"Rental Return {doc.name}"})
+    se.update({"stock_entry_type": "Material Transfer", "company": company, "remarks": f"Rental Return {doc.name}", "rental_reservation": doc.name})
     by_item = {x["item_code"]: x for x in return_lines}
     all_done = True
     for row in doc.items:
         line = by_item.get(row.item_code, {})
         good, dmg = flt(line.get("good_qty")), flt(line.get("damaged_qty"))
-        owned_cap = max(0.0, flt(row.qty) - flt(row.sub_hired_qty) - flt(row.returned_qty) - flt(row.damaged_qty))
-        stock_dmg = min(dmg, owned_cap)
-        stock_good = min(good, max(0.0, owned_cap - stock_dmg))
-        if stock_good > 0:
-            se.append("items", {"item_code": row.item_code, "s_warehouse": settings.on_hire_warehouse, "t_warehouse": settings.default_rental_warehouse, "qty": stock_good, "cost_center": doc.event_code})
-        if stock_dmg > 0:
-            se.append("items", {"item_code": row.item_code, "s_warehouse": settings.on_hire_warehouse, "t_warehouse": settings.quarantine_warehouse, "qty": stock_dmg, "cost_center": doc.event_code})
-        if False and good > 0:
+        if good < 0 or dmg < 0:
+            frappe.throw(f"{row.item_code}: Return quantities cannot be negative.")
+        sub_q = flt(getattr(row, "subhire_qty", 0) or getattr(row, "sub_hired_qty", 0))
+        owned_cap = max(0.0, flt(row.qty) - sub_q - flt(row.returned_qty) - flt(row.damaged_qty))
+        if (good + dmg) > owned_cap + 1e-6:
+            frappe.throw(f"{row.item_code}: Return qty ({good + dmg}) exceeds remaining on-hire qty ({owned_cap}).")
+        if good > 0:
             se.append("items", {"item_code": row.item_code, "s_warehouse": settings.on_hire_warehouse, "t_warehouse": settings.default_rental_warehouse, "qty": good, "cost_center": doc.event_code})
         if dmg > 0:
             se.append("items", {"item_code": row.item_code, "s_warehouse": settings.on_hire_warehouse, "t_warehouse": settings.quarantine_warehouse, "qty": dmg, "cost_center": doc.event_code})
         row.returned_qty = flt(row.returned_qty) + good
         row.damaged_qty = flt(row.damaged_qty) + dmg
-        row.outstanding_qty = max(0.0, flt(row.qty) - row.returned_qty - row.damaged_qty)
+        row.outstanding_qty = max(0.0, flt(row.qty) - sub_q - row.returned_qty - row.damaged_qty)
         if row.outstanding_qty > 0:
             all_done = False
     if se.items:
@@ -66,5 +65,5 @@ def return_reservation(reservation_name, return_lines):
     doc.status = "Returned" if all_done else "Partially Returned"
     if all_done and not doc.feedback_token:
         doc.feedback_token = secrets.token_urlsafe(16)
-    doc.save(ignore_permissions=True)
+    doc.flags.ignore_validate_update_after_submit=True; doc.save(ignore_permissions=True)
     return {"reservation": doc.name, "status": doc.status, "stock_entry": se.name if se.items else None, "feedback_token": doc.feedback_token}
