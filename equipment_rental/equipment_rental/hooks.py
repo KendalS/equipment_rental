@@ -81,7 +81,7 @@ for dt, evs, fn in [
 ]:
     for ev_name in evs:
         ev = doc_events.setdefault(dt, {}).setdefault(ev_name, [])
-        h = f"equipment_rental.sync_3way.{fn}"
+        h = f"equipment_rental.equipment_rental.sync_3way.{fn}"
         if isinstance(ev, list) and h not in ev:
             ev.insert(0, h) if ev_name.startswith("before_") else ev.append(h)
 # 3WAY_SYNC_END
