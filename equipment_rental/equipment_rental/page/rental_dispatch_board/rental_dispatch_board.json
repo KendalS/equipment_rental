@@ -1,0 +1,24 @@
+{
+  "creation": "2026-11-24 19:30:00.000000",
+  "doctype": "Page",
+  "icon": "truck",
+  "modified": "2026-11-24 19:30:00.000000",
+  "modified_by": "Administrator",
+  "module": "Equipment Rental",
+  "name": "rental-dispatch-board",
+  "owner": "Administrator",
+  "page_name": "rental-dispatch-board",
+  "roles": [
+    {
+      "role": "System Manager"
+    },
+    {
+      "role": "Sales User"
+    },
+    {
+      "role": "Stock User"
+    }
+  ],
+  "standard": "Yes",
+  "title": "Dispatch Board"
+}

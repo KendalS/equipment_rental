@@ -1,0 +1,415 @@
+{
+  "doctype": "DocType",
+  "name": "Rental Settings",
+  "module": "Equipment Rental",
+  "engine": "InnoDB",
+  "issingle": 1,
+  "field_order": [
+    "tab_warehouses",
+    "sec_warehouses",
+    "default_rental_warehouse",
+    "on_hire_warehouse",
+    "quarantine_warehouse",
+    "col_buffers",
+    "default_turnaround_hours",
+    "grace_period_hours",
+    "enable_quotation_soft_holds",
+    "sec_dispatch_display",
+    "show_crew_on_board",
+    "col_disp_opts",
+    "show_prep_time_on_board",
+    "tab_fleet",
+    "sec_fleet_defaults",
+    "transport_alert_days",
+    "sec_hired_vehicles",
+    "hired_vehicles",
+    "tab_pricing_logistics",
+    "sec_price_lists",
+    "daily_price_list",
+    "col_price_lists",
+    "weekly_price_list",
+    "sec_logistics_rates",
+    "hourly_logistics_man_rate",
+    "col_logistics_skus",
+    "weekday_transport_item",
+    "weekend_transport_item",
+    "sec_event_cc",
+    "events_manager_html",
+    "col_event_cc",
+    "event_cost_center_group",
+    "tab_security_bonds",
+    "sec_bond_accounting",
+    "enable_security_bonds",
+    "security_bond_item",
+    "bond_calculation_mode",
+    "default_bond_value",
+    "col_bond_accounts",
+    "security_bond_liability_account",
+    "bond_forfeiture_income_account",
+    "tab_ai_csat",
+    "sec_ai_policy",
+    "agent_bond_policy",
+    "bond_policy_instructions",
+    "sec_csat",
+    "enable_post_return_feedback",
+    "col_csat",
+    "csat_escalation_recipients",
+    "sec_roi",
+    "expand_util_pct",
+    "expand_yield_pct",
+    "target_util_pct",
+    "target_yield_pct",
+    "col_roi",
+    "maintain_util_pct",
+    "maintain_yield_pct",
+    "push_util_pct",
+    "push_yield_pct"
+  ],
+  "fields": [
+    {
+      "fieldname": "tab_warehouses",
+      "fieldtype": "Tab Break",
+      "label": "Warehouses & Buffers"
+    },
+    {
+      "fieldname": "sec_warehouses",
+      "fieldtype": "Section Break",
+      "label": "Custody Warehouses & Buffers"
+    },
+    {
+      "fieldname": "default_rental_warehouse",
+      "fieldtype": "Link",
+      "label": "Default Rental Warehouse (Available)",
+      "options": "Warehouse",
+      "reqd": 1
+    },
+    {
+      "fieldname": "on_hire_warehouse",
+      "fieldtype": "Link",
+      "label": "On Hire Warehouse",
+      "options": "Warehouse",
+      "reqd": 1
+    },
+    {
+      "fieldname": "quarantine_warehouse",
+      "fieldtype": "Link",
+      "label": "Quarantine & Repair Warehouse",
+      "options": "Warehouse",
+      "reqd": 1
+    },
+    {
+      "fieldname": "col_buffers",
+      "fieldtype": "Column Break",
+      "label": ""
+    },
+    {
+      "fieldname": "default_turnaround_hours",
+      "fieldtype": "Float",
+      "label": "Default Turnaround Hours",
+      "default": "2.0"
+    },
+    {
+      "fieldname": "grace_period_hours",
+      "fieldtype": "Float",
+      "label": "Return Grace Period Hours",
+      "default": "1.0"
+    },
+    {
+      "fieldname": "enable_quotation_soft_holds",
+      "fieldtype": "Check",
+      "label": "Enable Quotation Soft Holds",
+      "default": "1"
+    },
+    {
+      "fieldname": "sec_dispatch_display",
+      "fieldtype": "Section Break",
+      "label": "Dispatch Board Display Options"
+    },
+    {
+      "fieldname": "show_crew_on_board",
+      "fieldtype": "Check",
+      "label": "Show Crew Required on Dispatch Board",
+      "default": "1"
+    },
+    {
+      "fieldname": "col_disp_opts",
+      "fieldtype": "Column Break",
+      "label": ""
+    },
+    {
+      "fieldname": "show_prep_time_on_board",
+      "fieldtype": "Check",
+      "label": "Show Prep & Check-In Time on Dispatch Board",
+      "default": "1"
+    },
+    {
+      "fieldname": "tab_fleet",
+      "fieldtype": "Tab Break",
+      "label": "Fleet & Hired Vehicles"
+    },
+    {
+      "fieldname": "sec_fleet_defaults",
+      "fieldtype": "Section Break",
+      "label": "Transport Booking Alerts"
+    },
+    {
+      "fieldname": "transport_alert_days",
+      "fieldtype": "Int",
+      "label": "Transport Booking Alert (Days Before Load-Out)",
+      "default": "7"
+    },
+    {
+      "fieldname": "sec_hired_vehicles",
+      "fieldtype": "Section Break",
+      "label": "Hired Vehicles & Capacity Placeholders"
+    },
+    {
+      "fieldname": "hired_vehicles",
+      "fieldtype": "Table",
+      "label": "Hired Vehicles",
+      "options": "Rental Hired Vehicle"
+    },
+    {
+      "fieldname": "tab_pricing_logistics",
+      "fieldtype": "Tab Break",
+      "label": "Pricing & Logistics"
+    },
+    {
+      "fieldname": "sec_price_lists",
+      "fieldtype": "Section Break",
+      "label": "Rental Price Lists"
+    },
+    {
+      "fieldname": "daily_price_list",
+      "fieldtype": "Link",
+      "label": "Daily Price List (24-Hour Rate)",
+      "options": "Price List",
+      "default": "Rental - Daily"
+    },
+    {
+      "fieldname": "col_price_lists",
+      "fieldtype": "Column Break",
+      "label": ""
+    },
+    {
+      "fieldname": "weekly_price_list",
+      "fieldtype": "Link",
+      "label": "Weekly Price List (7-Day Inclusive Cap)",
+      "options": "Price List",
+      "default": "Rental - Weekly"
+    },
+    {
+      "fieldname": "sec_logistics_rates",
+      "fieldtype": "Section Break",
+      "label": "Logistics & Transport Rates"
+    },
+    {
+      "fieldname": "hourly_logistics_man_rate",
+      "fieldtype": "Currency",
+      "label": "Hourly Logistics Man-Rate",
+      "default": "60"
+    },
+    {
+      "fieldname": "col_logistics_skus",
+      "fieldtype": "Column Break",
+      "label": ""
+    },
+    {
+      "fieldname": "weekday_transport_item",
+      "fieldtype": "Link",
+      "label": "Weekday Transport SKU",
+      "options": "Item"
+    },
+    {
+      "fieldname": "weekend_transport_item",
+      "fieldtype": "Link",
+      "label": "Weekend Transport SKU",
+      "options": "Item"
+    },
+    {
+      "fieldname": "sec_event_cc",
+      "fieldtype": "Section Break",
+      "label": "Add / Delete Events"
+    },
+    {
+      "fieldname": "events_manager_html",
+      "fieldtype": "HTML",
+      "label": "Active Events"
+    },
+    {
+      "fieldname": "col_event_cc",
+      "fieldtype": "Column Break",
+      "label": ""
+    },
+    {
+      "fieldname": "event_cost_center_group",
+      "fieldtype": "Link",
+      "label": "Parent Event Cost Centre Group",
+      "options": "Cost Center",
+      "description": "New events are created automatically under this Cost Centre group."
+    },
+    {
+      "fieldname": "tab_security_bonds",
+      "fieldtype": "Tab Break",
+      "label": "Security Bonds"
+    },
+    {
+      "fieldname": "sec_bond_accounting",
+      "fieldtype": "Section Break",
+      "label": "Security Bond Accounting (0% GST / BAS Excluded)"
+    },
+    {
+      "fieldname": "enable_security_bonds",
+      "fieldtype": "Check",
+      "label": "Enable Security Bonds",
+      "default": "0"
+    },
+    {
+      "fieldname": "security_bond_item",
+      "fieldtype": "Link",
+      "label": "Security Bond Item (0% GST Liability)",
+      "options": "Item"
+    },
+    {
+      "fieldname": "bond_calculation_mode",
+      "fieldtype": "Select",
+      "label": "Bond Calculation Mode",
+      "options": "Fixed Amount\nPercentage of Hire",
+      "default": "Percentage of Hire"
+    },
+    {
+      "fieldname": "default_bond_value",
+      "fieldtype": "Float",
+      "label": "Default Bond Value",
+      "default": "20"
+    },
+    {
+      "fieldname": "col_bond_accounts",
+      "fieldtype": "Column Break",
+      "label": ""
+    },
+    {
+      "fieldname": "security_bond_liability_account",
+      "fieldtype": "Link",
+      "label": "Security Bond Liability Account",
+      "options": "Account"
+    },
+    {
+      "fieldname": "bond_forfeiture_income_account",
+      "fieldtype": "Link",
+      "label": "Bond Forfeiture Income Account",
+      "options": "Account"
+    },
+    {
+      "fieldname": "tab_ai_csat",
+      "fieldtype": "Tab Break",
+      "label": "AI Policy & Feedback"
+    },
+    {
+      "fieldname": "sec_ai_policy",
+      "fieldtype": "Section Break",
+      "label": "Selective Security Bond AI Policy"
+    },
+    {
+      "fieldname": "agent_bond_policy",
+      "fieldtype": "Select",
+      "label": "Agent & Web Bond Policy",
+      "options": "Advisory Only (Waived by Default)\nApply Only for Flagged Customers\nApply on High Risk",
+      "default": "Advisory Only (Waived by Default)"
+    },
+    {
+      "fieldname": "bond_policy_instructions",
+      "fieldtype": "Small Text",
+      "label": "Security Bond Policy & Guidance (Plain English)"
+    },
+    {
+      "fieldname": "sec_csat",
+      "fieldtype": "Section Break",
+      "label": "Post-Return Customer Feedback"
+    },
+    {
+      "fieldname": "enable_post_return_feedback",
+      "fieldtype": "Check",
+      "label": "Enable Post-Return 1-5 Star Feedback",
+      "default": "1"
+    },
+    {
+      "fieldname": "col_csat",
+      "fieldtype": "Column Break",
+      "label": ""
+    },
+    {
+      "fieldname": "csat_escalation_recipients",
+      "fieldtype": "Data",
+      "label": "Low-Rating Alert Emails (<= 3 Stars)"
+    },
+    {
+      "fieldname": "sec_roi",
+      "fieldtype": "Section Break",
+      "label": "Asset ROI & Utilization Thresholds",
+      "collapsible": 1
+    },
+    {
+      "fieldname": "expand_util_pct",
+      "fieldtype": "Percent",
+      "label": "Expand Fleet Min Util %",
+      "default": "35"
+    },
+    {
+      "fieldname": "expand_yield_pct",
+      "fieldtype": "Percent",
+      "label": "Expand High-Yield % (at >=20% Util)",
+      "default": "250"
+    },
+    {
+      "fieldname": "target_util_pct",
+      "fieldtype": "Percent",
+      "label": "On Target Min Util %",
+      "default": "22"
+    },
+    {
+      "fieldname": "target_yield_pct",
+      "fieldtype": "Percent",
+      "label": "On Target Min Yield %",
+      "default": "150"
+    },
+    {
+      "fieldname": "col_roi",
+      "fieldtype": "Column Break",
+      "label": ""
+    },
+    {
+      "fieldname": "maintain_util_pct",
+      "fieldtype": "Percent",
+      "label": "Maintain Min Util %",
+      "default": "15"
+    },
+    {
+      "fieldname": "maintain_yield_pct",
+      "fieldtype": "Percent",
+      "label": "Maintain Min Yield %",
+      "default": "100"
+    },
+    {
+      "fieldname": "push_util_pct",
+      "fieldtype": "Percent",
+      "label": "Marketing Push Min Util %",
+      "default": "5"
+    },
+    {
+      "fieldname": "push_yield_pct",
+      "fieldtype": "Percent",
+      "label": "Marketing Push Min Yield %",
+      "default": "50"
+    }
+  ],
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "read": 1,
+      "role": "System Manager",
+      "write": 1
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "app": "equipment_rental",
+  "docstatus": 0,
+  "doctype": "Workspace Sidebar",
+  "header_icon": "calendar",
+  "idx": 0,
+  "module": "Equipment Rental",
+  "name": "Equipment Rental",
+  "standard": 1,
+  "title": "Equipment Rental",
+  "items": [
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "calendar",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Reservation",
+      "link_to": "Rental Reservation",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "box",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Equipment Catalog",
+      "link_to": "Item",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "users",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Customers",
+      "link_to": "Customer",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "file-text",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Quotations",
+      "link_to": "Quotation",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "shopping-cart",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Sales Orders",
+      "link_to": "Sales Order",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "layers",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Stock & Fleet Levels",
+      "link_to": "Bin",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    },
+    {
+      "child": 0,
+      "collapsible": 1,
+      "icon": "settings",
+      "indent": 0,
+      "keep_closed": 0,
+      "label": "Setup",
+      "link_to": "Rental Settings",
+      "link_type": "DocType",
+      "show_arrow": 0,
+      "type": "Link"
+    }
+  ]
+}

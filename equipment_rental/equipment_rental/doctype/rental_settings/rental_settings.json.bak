@@ -1,0 +1,147 @@
+{
+  "doctype": "DocType",
+  "name": "Rental Settings",
+  "module": "Equipment Rental",
+  "engine": "InnoDB",
+  "issingle": 1,
+  "fields": [
+    {
+      "fieldname": "default_rental_warehouse",
+      "fieldtype": "Link",
+      "label": "Default Rental Warehouse (Available)",
+      "options": "Warehouse",
+      "reqd": 1
+    },
+    {
+      "fieldname": "on_hire_warehouse",
+      "fieldtype": "Link",
+      "label": "On Hire Warehouse",
+      "options": "Warehouse",
+      "reqd": 1
+    },
+    {
+      "fieldname": "quarantine_warehouse",
+      "fieldtype": "Link",
+      "label": "Quarantine & Repair Warehouse",
+      "options": "Warehouse",
+      "reqd": 1
+    },
+    {
+      "fieldname": "default_turnaround_hours",
+      "fieldtype": "Float",
+      "label": "Default Turnaround Hours",
+      "default": "2.0"
+    },
+    {
+      "fieldname": "grace_period_hours",
+      "fieldtype": "Float",
+      "label": "Return Grace Period Hours",
+      "default": "1.0"
+    },
+    {
+      "fieldname": "enable_quotation_soft_holds",
+      "fieldtype": "Check",
+      "label": "Enable Quotation Soft Holds",
+      "default": "1"
+    },
+    {
+      "fieldname": "daily_price_list",
+      "fieldtype": "Link",
+      "label": "Daily Price List",
+      "options": "Price List",
+      "default": "Rental - Daily"
+    },
+    {
+      "fieldname": "weekly_price_list",
+      "fieldtype": "Link",
+      "label": "Weekly Price List",
+      "options": "Price List",
+      "default": "Rental - Weekly"
+    },
+    {
+      "fieldname": "hourly_logistics_man_rate",
+      "fieldtype": "Currency",
+      "label": "Hourly Logistics Man-Rate",
+      "default": "0"
+    },
+    {
+      "fieldname": "delivery_item",
+      "fieldtype": "Link",
+      "label": "Delivery Charge Item",
+      "options": "Item"
+    },
+    {
+      "fieldname": "pickup_item",
+      "fieldtype": "Link",
+      "label": "Pickup Charge Item",
+      "options": "Item"
+    },
+    {
+      "fieldname": "weekend_logistics_item",
+      "fieldtype": "Link",
+      "label": "Weekend Logistics Item",
+      "options": "Item"
+    },
+    {
+      "fieldname": "special_subhire_item",
+      "fieldtype": "Link",
+      "label": "Special Sub-Hire Item",
+      "options": "Item"
+    },
+    {
+      "fieldname": "rental_operations_project",
+      "fieldtype": "Link",
+      "label": "Default Rental Operations Project",
+      "options": "Project"
+    },
+    {
+      "fieldname": "event_cost_center_group",
+      "fieldtype": "Link",
+      "label": "Event Cost Center Group",
+      "options": "Cost Center"
+    },
+    {
+      "fieldname": "enable_post_return_feedback",
+      "fieldtype": "Check",
+      "label": "Enable Post-Return 1-5 Star Feedback",
+      "default": "1"
+    },
+    {
+      "fieldname": "csat_escalation_recipients",
+      "fieldtype": "Data",
+      "label": "Low-Rating Alert Emails (<= 3 Stars)"
+    },
+    {
+      "fieldname": "enable_security_bonds",
+      "fieldtype": "Check",
+      "label": "Enable Security Bonds",
+      "default": "0"
+    },
+    {
+      "fieldname": "security_bond_item",
+      "fieldtype": "Link",
+      "label": "Security Bond Item (0% GST Liability)",
+      "options": "Item"
+    },
+    {
+      "fieldname": "bond_calculation_mode",
+      "fieldtype": "Select",
+      "label": "Bond Calculation Mode",
+      "options": "Fixed Amount\nPercentage of Hire"
+    },
+    {
+      "fieldname": "default_bond_value",
+      "fieldtype": "Float",
+      "label": "Default Bond Value"
+    }
+  ],
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "read": 1,
+      "role": "System Manager",
+      "write": 1
+    }
+  ]
+}

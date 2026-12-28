@@ -1,0 +1,14 @@
+{
+  "app": "equipment_rental",
+  "docstatus": 0,
+  "doctype": "Desktop Icon",
+  "hidden": 0,
+  "icon": "calendar",
+  "icon_type": "Link",
+  "idx": 1,
+  "label": "Equipment Rental",
+  "link_to": "Rental Reservation",
+  "link_type": "DocType",
+  "name": "Equipment Rental",
+  "standard": 1
+}
