@@ -21,3 +21,20 @@ doc_events = {
     "Task": {"on_update": ["equipment_rental.rental_hooks.on_task_update", "equipment_rental.project_tasks.on_task_status_change"]}
 }
 scheduler_events = {"hourly": ["equipment_rental.reminders.send_24h_return_reminders"]}
+
+
+try:
+    doc_events
+except NameError:
+    doc_events = {}
+doc_events.setdefault("Project", {})
+_existing_proj_hook = doc_events["Project"].get("on_update")
+_new_proj_hook = "equipment_rental.equipment_rental.doctype.rental_reservation.rental_reservation.sync_project_dates_everywhere"
+if isinstance(_existing_proj_hook, list):
+    if _new_proj_hook not in _existing_proj_hook:
+        _existing_proj_hook.append(_new_proj_hook)
+elif isinstance(_existing_proj_hook, str):
+    if _existing_proj_hook != _new_proj_hook:
+        doc_events["Project"]["on_update"] = [_existing_proj_hook, _new_proj_hook]
+else:
+    doc_events["Project"]["on_update"] = _new_proj_hook

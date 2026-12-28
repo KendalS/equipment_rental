@@ -142,5 +142,7 @@ frappe.pages['rental-dispatch-board'].on_page_load = function(wrapper) {
     page.main.on('click', '#tv-toggle', function() { tv_mode = !tv_mode; $('body').toggleClass('db-tv-active', tv_mode); $(this).text(tv_mode ? 'Exit TV Mode' : 'TV Full-Screen Mode'); });
     page.set_secondary_action('Refresh', load);
     load();
-    setInterval(() => { if (cur_page && cur_page.page === page) load(); }, 60000);
+    setInterval(() => { if (cur_page && cur_page.page === page && !document.hidden) load(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && cur_page && cur_page.page === page) load(); });
+    frappe.realtime.on("rental_schedule_updated", () => { if (cur_page && cur_page.page === page) load(); });
 };

@@ -43,3 +43,95 @@ class RentalReservation(Document):
         self.total_checkin_mins = checkin_total
         if end_dt:
             self.ready_again_datetime = end_dt + datetime.timedelta(minutes=int(max_checkin or 60))
+
+
+def sync_project_dates_everywhere(doc, method=None):
+    old_doc = doc.get_doc_before_save()
+    if not old_doc or not old_doc.expected_start_date or not doc.expected_start_date:
+        return
+
+    delta_days = frappe.utils.date_diff(doc.expected_start_date, old_doc.expected_start_date)
+    if delta_days == 0:
+        return
+
+    # Keep Project expected_end_date aligned when expected_start_date moves
+    if doc.expected_end_date and doc.expected_end_date == old_doc.expected_end_date:
+        new_end = frappe.utils.add_days(doc.expected_end_date, delta_days)
+        frappe.db.set_value("Project", doc.name, "expected_end_date", new_end, update_modified=False)
+
+    # 0. Keep Project expected_end_date shifted by the same delta if user only changed start date
+    if old_doc.expected_end_date and doc.expected_end_date == old_doc.expected_end_date:
+        new_proj_end = frappe.utils.add_days(doc.expected_end_date, delta_days)
+        frappe.db.set_value("Project", doc.name, "expected_end_date", new_proj_end, update_modified=False)
+
+    # 1. Shift open Tasks -> updates Unified Master Scheduler
+    tasks = frappe.get_all(
+        "Task",
+        filters={"project": doc.name, "status": ["not in", ["Completed", "Cancelled"]]},
+        fields=["name", "exp_start_date", "exp_end_date"],
+    )
+    for t in tasks:
+        t_updates = {}
+        if t.exp_start_date:
+            t_updates["exp_start_date"] = frappe.utils.add_days(t.exp_start_date, delta_days)
+        if t.exp_end_date:
+            t_updates["exp_end_date"] = frappe.utils.add_days(t.exp_end_date, delta_days)
+        if t_updates:
+            frappe.db.set_value("Task", t.name, t_updates, update_modified=True)
+
+    # 2. Shift linked Rental Reservation -> updates Dispatch Board & Fleet Heatmap
+    reservations = frappe.get_all(
+        "Rental Reservation",
+        filters={"project": doc.name, "docstatus": ["<", 2]},
+        fields=["name", "load_out_datetime", "show_end_datetime", "ready_again_datetime"],
+    )
+    delta = datetime.timedelta(days=delta_days)
+    for r in reservations:
+        r_updates = {}
+        if r.load_out_datetime:
+            r_updates["load_out_datetime"] = get_datetime(r.load_out_datetime) + delta
+        if r.show_end_datetime:
+            r_updates["show_end_datetime"] = get_datetime(r.show_end_datetime) + delta
+        if r.ready_again_datetime:
+            r_updates["ready_again_datetime"] = get_datetime(r.ready_again_datetime) + delta
+        if r_updates:
+            frappe.db.set_value("Rental Reservation", r.name, r_updates, update_modified=True)
+
+
+@frappe.whitelist()
+def get_workshop_summary(reservation_name: str):
+    doc = frappe.get_doc("Rental Reservation", reservation_name)
+    doc.check_permission("read")
+
+    tasks = []
+    if doc.project:
+        tasks = frappe.get_all(
+            "Task",
+            filters={"project": doc.project, "status": ["!=", "Cancelled"]},
+            fields=["name", "subject", "status", "exp_start_date", "exp_end_date", "custom_work_stream"],
+            order_by="exp_start_date asc, creation asc",
+            limit=50,
+        )
+
+    raw_items = frappe.get_all(
+        "Rental Reservation Item",
+        filters={"parent": reservation_name},
+        fields=["item_code", "qty", "fulfillment_source", "subhire_qty", "returned_qty", "damaged_qty", "outstanding_qty"],
+        order_by="idx asc",
+    )
+    items = []
+    for row in raw_items:
+        item_name = row.get("item_name") or frappe.db.get_value("Item", row.item_code, "item_name") or row.item_code
+        item_name = str(item_name).replace(" ? ", " - ")
+        items.append({
+            "item_code": row.item_code,
+            "item_name": item_name,
+            "qty": flt(row.get("qty")),
+            "fulfillment_source": row.get("fulfillment_source") or "Own Stock",
+            "subhire_qty": flt(row.get("subhire_qty")),
+            "returned_qty": flt(row.get("returned_qty")),
+            "damaged_qty": flt(row.get("damaged_qty")),
+            "outstanding_qty": flt(row.get("outstanding_qty") if row.get("outstanding_qty") is not None else (flt(row.get("qty")) - flt(row.get("returned_qty")))),
+        })
+
+    return {"tasks": tasks, "items": items}

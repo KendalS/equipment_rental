@@ -2,86 +2,99 @@ frappe.ui.form.on("Rental Reservation", {
 refresh(frm) {
 if (frm.is_new()) return;
 
-// 1. Lock commercial-driven fields when linked to a Sales Order (Pillar 2)
-const has_so = Boolean(frm.doc.sales_order);
-frm.set_df_property("customer", "read_only", has_so ? 1 : 0);
-frm.set_df_property("load_out_datetime", "read_only", has_so ? 1 : 0);
-frm.set_df_property("show_end_datetime", "read_only", has_so ? 1 : 0);
-frm.fields_dict.items.grid.update_docfield_property("qty", "read_only", has_so ? 1 : 0);
+		// Fast jump to linked Project for schedule / stage modifications
+		if (frm.doc.project) {
+			frm.add_custom_button(__("Modify in Project ({0})", [frm.doc.project]), () => {
+				frappe.set_route("Form", "Project", frm.doc.project);
+			});
+		}
 
-// 2. Context-Driven 1-Tap Quick Print + Complete Print Dropdown
-const print_formats = {
-pick: "Rental Picking & Prep Sheet",
-delivery: "Rental Delivery & Handover Docket",
-return: "Rental Return Check-In Sheet",
-};
+		// Top 2x2 Layout: Customer | Status (Row 1), Fulfillment Type | Transport Mode (+ Vehicle/Driver) (Row 2)
+		const left_col = frm.$wrapper.find(".form-layout .form-column").eq(0);
+		const right_col = frm.$wrapper.find(".form-layout .form-column").eq(1);
+		if (frm.fields_dict.fulfillment_type) left_col.append(frm.fields_dict.fulfillment_type.$wrapper);
+		["status", "transport_mode", "assigned_vehicle", "assigned_driver"].forEach((fn) => {
+			if (frm.fields_dict[fn]) right_col.append(frm.fields_dict[fn].$wrapper);
+		});
 
-const open_pdf = (format_name) => {
-const url = frappe.urllib.get_full_url(
-`/api/method/frappe.utils.print_format.download_pdf?doctype=${encodeURIComponent(
-frm.doctype
-)}&name=${encodeURIComponent(frm.doc.name)}&format=${encodeURIComponent(
-format_name
-)}&no_letterhead=0`
-);
-window.open(url, "_blank");
-};
+		const needs_transport = /delivery|pickup/i.test(frm.doc.fulfillment_type || "");
+		frm.toggle_display(["transport_mode"], needs_transport);
+		frm.toggle_display(["assigned_vehicle", "assigned_driver"], needs_transport && Boolean(frm.doc.assigned_vehicle || frm.doc.assigned_driver));
 
-let quick_label = __("Quick Print: Pick Sheet");
-let quick_format = print_formats.pick;
+		// Render Clean Workshop Summary (Task Schedule + Itemised Gear List without pricing)
+		let $wrap = frm.$wrapper.find(".workshop-summary-box");
+		if (!$wrap.length) {
+			$wrap = $('<div class="workshop-summary-box" style="margin: 16px 0; padding: 16px; background: var(--card-bg, #fff); border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px;"></div>');
+			frm.$wrapper.find(".form-layout").after($wrap);
+		}
+		$wrap.html('<div class="text-muted" style="padding:8px 0;">Loading workshop schedule &amp; itemised order...</div>');
 
-if (frm.doc.status === "Dispatched") {
-quick_label = __("Quick Print: Delivery Docket");
-quick_format = print_formats.delivery;
-} else if (["Partially Returned", "Returned", "Overdue"].includes(frm.doc.status)) {
-quick_label = __("Quick Print: Return Sheet");
-quick_format = print_formats.return;
-}
+		frappe.call({
+			method: "equipment_rental.equipment_rental.doctype.rental_reservation.rental_reservation.get_workshop_summary",
+			args: { reservation_name: frm.doc.name },
+			callback: (r) => {
+				const data = r.message || {};
+				const fmt_date = (d) => (d ? frappe.datetime.str_to_user(String(d).split(" ")[0]) : "-");
 
-frm.add_custom_button(quick_label, () => open_pdf(quick_format));
-frm.add_custom_button(__("Picking & Prep Sheet"), () => open_pdf(print_formats.pick), __("Print"));
-frm.add_custom_button(__("Delivery / Handover Docket"), () => open_pdf(print_formats.delivery), __("Print"));
-frm.add_custom_button(__("Return Check-In Sheet"), () => open_pdf(print_formats.return), __("Print"));
+				const task_rows = (data.tasks || []).map((t) => {
+					const badge = t.status === "Overdue" ? "red" : (t.status === "Completed" ? "green" : "blue");
+					return `<tr>
+						<td><a href="/app/task/${encodeURIComponent(t.name)}"><b>${frappe.utils.escape_html(t.subject || t.name)}</b></a></td>
+						<td>${frappe.utils.escape_html(t.custom_work_stream || "-")}</td>
+						<td>${fmt_date(t.exp_start_date)}</td>
+						<td>${fmt_date(t.exp_end_date)}</td>
+						<td><span class="indicator-pill ${badge}">${frappe.utils.escape_html(t.status || "Open")}</span></td>
+					</tr>`;
+				}).join("");
 
-// 3. Stage-Gated Operational Actions & Bright Yellow Acknowledgment Indicator
-if (frm.doc.docstatus === 1) {
-const needs_ack =
-["Confirmed", "Pre-Staged"].includes(frm.doc.status) &&
-(frm.doc.ppe_required || frm.doc.delivery_instructions) &&
-!frm.doc.instructions_acknowledged_at;
+				const item_rows = (data.items || []).map((it, idx) => {
+					const label = it.item_name && it.item_name !== it.item_code
+						? `<b>${frappe.utils.escape_html(it.item_code)}</b> - ${frappe.utils.escape_html(it.item_name)}`
+						: `<b>${frappe.utils.escape_html(it.item_code || "-")}</b>`;
+					const source = it.fulfillment_source || "Own Stock";
+					const subhire = flt(it.subhire_qty) > 0 ? ` (${flt(it.subhire_qty)} sub-hire)` : "";
+					return `<tr>
+						<td style="width:40px;">${idx + 1}</td>
+						<td>${label}</td>
+						<td style="text-align:right;"><b>${flt(it.qty)}</b></td>
+						<td>${frappe.utils.escape_html(source + subhire)}</td>
+						<td style="text-align:right;">${flt(it.returned_qty)}</td>
+						<td style="text-align:right;">${flt(it.damaged_qty)}</td>
+						<td style="text-align:right;">${flt(it.outstanding_qty)}</td>
+					</tr>`;
+				}).join("");
 
-if (needs_ack) {
-frm.page.set_indicator(__("{0} ? Ack Required", [frm.doc.status]), "yellow");
-frm.add_custom_button(__("Review & Acknowledge Instructions"), () => {
-frm.trigger("open_instruction_ack_modal");
-}).addClass("btn-warning");
-}
-
-if (frm.doc.status === "Confirmed") {
-frm.add_custom_button(__("Mark Pre-Staged ?"), () => {
-frappe.call({
-method: "equipment_rental.api.mark_pre_staged",
-args: { reservation_name: frm.doc.name },
-callback: () => frm.reload_doc(),
-});
-}).addClass("btn-primary");
-}
-
-if (["Confirmed", "Pre-Staged"].includes(frm.doc.status) && !needs_ack) {
-frm.add_custom_button(__("Dispatch Gear"), () => {
-frappe.call({
-method: "equipment_rental.api.dispatch_reservation",
-args: { reservation_name: frm.doc.name },
-callback: () => frm.reload_doc(),
-});
-}).addClass("btn-primary");
-}
-
-if (["Dispatched", "Partially Returned", "Overdue"].includes(frm.doc.status)) {
-frm.add_custom_button(__("Check-In / Partial Return"), () => {
-frm.trigger("open_checkin_dialog");
-}).addClass("btn-primary");
-}
-}
-},
+				$wrap.html(`
+					<h5 style="margin:0 0 10px 0; font-weight:600;">Itemised Order (Workshop Gear List)</h5>
+					<div class="table-responsive" style="margin-bottom:20px;">
+						<table class="table table-bordered table-sm" style="margin:0;">
+							<thead><tr>
+								<th>#</th>
+								<th>Equipment / Item</th>
+								<th style="text-align:right;">Qty</th>
+								<th>Source</th>
+								<th style="text-align:right;">Returned</th>
+								<th style="text-align:right;">Damaged</th>
+								<th style="text-align:right;">Outstanding</th>
+							</tr></thead>
+							<tbody>${item_rows || '<tr><td colspan="7" class="text-muted text-center">No equipment items on this reservation.</td></tr>'}</tbody>
+						</table>
+					</div>
+					<h5 style="margin:0 0 10px 0; font-weight:600;">Task Schedule</h5>
+					<div class="table-responsive">
+						<table class="table table-bordered table-sm" style="margin:0;">
+							<thead><tr>
+								<th>Stage / Task</th>
+								<th>Stream</th>
+								<th>Start Date</th>
+								<th>End Date</th>
+								<th>Status</th>
+							</tr></thead>
+							<tbody>${task_rows || '<tr><td colspan="5" class="text-muted text-center">No project tasks linked.</td></tr>'}</tbody>
+						</table>
+					</div>
+				`);
+			}
+		});
+	},
 });
