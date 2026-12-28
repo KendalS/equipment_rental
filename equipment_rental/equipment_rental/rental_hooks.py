@@ -2,6 +2,7 @@ import re
 from datetime import datetime, time, timedelta
 import frappe
 from frappe.utils import flt, get_datetime, get_time, now_datetime
+from equipment_rental.project_tasks import _compute_item_mins
 
 def _extract_res_name(row):
     if getattr(row, "rental_reservation", None):
@@ -22,13 +23,22 @@ def _extract_res_name(row):
     return None
 
 def _calc_labor_hours(doc):
-    prep_mins, checkin_mins = 0.0, 0.0
-    for it in (doc.items or []):
-        qty = flt(it.qty)
-        p_m, c_m = frappe.db.get_value("Item", it.item_code, ["prep_mins_per_unit", "checkin_mins_per_unit"]) or (0, 0)
-        prep_mins += flt(p_m) * qty
-        checkin_mins += flt(c_m) * qty
-    return round(max(prep_mins / 60.0, 0.25), 2), round(max(checkin_mins / 60.0, 0.25), 2)
+    prep_mins, install_mins, recovery_mins, checkin_mins = _compute_item_mins(doc)
+    return (
+        round(max(prep_mins / 60.0, 0.25), 2),
+        round(install_mins / 60.0, 2),
+        round(recovery_mins / 60.0, 2),
+        round(max(checkin_mins / 60.0, 0.25), 2),
+    )
+
+
+def default_include_site_install(doc, method=None):
+    if not doc.is_new() or getattr(doc, "include_site_install", 0):
+        return
+    for row in (doc.items or []):
+        if row.item_code and frappe.db.get_value("Item", row.item_code, "requires_install"):
+            doc.include_site_install = 1
+            return
 
 def subtract_working_hours(anchor_dt: datetime, hours_to_subtract: float, open_t: time, close_t: time) -> datetime:
     remaining = flt(hours_to_subtract)
@@ -57,7 +67,7 @@ def subtract_working_hours(anchor_dt: datetime, hours_to_subtract: float, open_t
 def ensure_reservation_tasks(doc, method=None):
     if doc.docstatus == 2 or doc.status not in ("Confirmed", "Pre-Staged", "Dispatched"):
         return
-    prep_hrs, checkin_hrs = _calc_labor_hours(doc)
+    prep_hrs, install_hrs, recovery_hrs, checkin_hrs = _calc_labor_hours(doc)
     cust_name = frappe.db.get_value("Customer", doc.customer, "customer_name") or doc.customer or ""
     ev = f" ({doc.event_code})" if getattr(doc, "event_code", None) else ""
     settings = frappe.get_single("Rental Settings")
@@ -76,23 +86,27 @@ def ensure_reservation_tasks(doc, method=None):
     deliv_hrs = round(flt(getattr(doc, "delivery_roundtrip_hours", 0) or 1.0), 2)
     pick_hrs = round(flt(getattr(doc, "pickup_roundtrip_hours", 0) or 1.0), 2)
     deliv_start_dt = load_out_dt - timedelta(hours=deliv_hrs)
-    pick_end_dt = show_end_dt + timedelta(hours=pick_hrs)
+    pickup_duration_hrs = round(pick_hrs + recovery_hrs, 2)
+    pick_end_dt = show_end_dt + timedelta(hours=pickup_duration_hrs)
     checkin_end_dt = pick_end_dt + timedelta(hours=checkin_hrs)
 
     is_event = bool(getattr(doc, "event_code", None))
     specs = [
         ("[PREP]", "Rental", prep_start_dt, prep_end_dt, prep_hrs, "Tier 4 (25) - Flexible Capacity"),
-        ("[CHECK-IN]", "Rental", pick_end_dt, checkin_end_dt, checkin_hrs, "Tier 4 (25) - Flexible Capacity"),
     ]
     if (doc.fulfillment_type or "").upper() == "DELIVERY":
-        specs.insert(1, ("[DELIVERY]", "Delivery", deliv_start_dt, load_out_dt, deliv_hrs, "Tier 1 (100) - Event/Window Cliff" if is_event else "Tier 2 (75) - Builder Handover"))
-        specs.insert(2, ("[PICKUP]", "Delivery", show_end_dt, pick_end_dt, pick_hrs, "Tier 1 (100) - Event/Window Cliff" if is_event else "Tier 3 (50) - Movable Vendor/Prep"))
+        specs.append(("[DELIVERY]", "Delivery", deliv_start_dt, load_out_dt, deliv_hrs, "Tier 1 (100) - Event/Window Cliff" if is_event else "Tier 2 (75) - Builder Handover"))
+        if getattr(doc, "include_site_install", 0) and install_hrs > 0:
+            install_end_dt = load_out_dt + timedelta(hours=install_hrs)
+            specs.append(("[INSTALL]", "Rental", load_out_dt, install_end_dt, install_hrs, "Tier 4 (25) - Flexible Capacity"))
+        specs.append(("[PICKUP]", "Delivery", show_end_dt, pick_end_dt, pickup_duration_hrs, "Tier 1 (100) - Event/Window Cliff" if is_event else "Tier 3 (50) - Movable Vendor/Prep"))
+    specs.append(("[CHECK-IN]", "Rental", pick_end_dt, checkin_end_dt, checkin_hrs, "Tier 4 (25) - Flexible Capacity"))
 
     created = []
     for prefix, track, s_dt, e_dt, exp_hrs, tier in specs:
         if frappe.db.sql("SELECT name FROM `tabTask` WHERE rental_reservation=%s AND subject LIKE %s LIMIT 1", (doc.name, f"{prefix} %")):
             continue
-        t_status = "Completed" if (prefix == "[PREP]" and getattr(doc, chr(112)+chr(114)+chr(101)+chr(95)+chr(115)+chr(116)+chr(97)+chr(103)+chr(101)+chr(100), 0)) else "Open"
+        t_status = "Completed" if (prefix == "[PREP]" and getattr(doc, "pre_staged", 0)) else "Open"
         t = frappe.get_doc({
             "doctype": "Task", "subject": f"{prefix} {doc.name} ? {cust_name}{ev}",
             "project": project, "rental_reservation": doc.name, "work_stream": "Rent",

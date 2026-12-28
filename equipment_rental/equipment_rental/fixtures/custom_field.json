@@ -830,5 +830,51 @@
   "translatable": 0,
   "unique": 0,
   "width": null
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Rental Reservation",
+  "fieldname": "include_site_install",
+  "fieldtype": "Check",
+  "label": "Include Site Installation",
+  "default": "0",
+  "insert_after": "allocated_transport_cost",
+  "module": "Equipment Rental",
+  "name": "Rental Reservation-include_site_install"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item",
+  "fieldname": "requires_install",
+  "fieldtype": "Check",
+  "label": "Requires Site Installation",
+  "default": "0",
+  "insert_after": "is_subhire_only",
+  "module": "Equipment Rental",
+  "name": "Item-requires_install"
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item",
+  "fieldname": "install_mins",
+  "fieldtype": "Float",
+  "label": "Installation Minutes per Unit",
+  "default": "0",
+  "insert_after": "requires_install",
+  "module": "Equipment Rental",
+  "name": "Item-install_mins",
+  "non_negative": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "dt": "Item",
+  "fieldname": "recovery_mins",
+  "fieldtype": "Float",
+  "label": "Recovery Minutes per Unit",
+  "default": "0",
+  "insert_after": "install_mins",
+  "module": "Equipment Rental",
+  "name": "Item-recovery_mins",
+  "non_negative": 1
  }
 ]

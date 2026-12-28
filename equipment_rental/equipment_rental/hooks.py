@@ -5,6 +5,28 @@ app_description = "Equipment Rental and Event Logistics"
 app_email = "admin@example.com"
 app_license = "MIT"
 after_install = ["equipment_rental.setup.install.after_install", "equipment_rental.demo.create_demo_data"]
+fixtures = [{
+    "dt": "Custom Field",
+    "filters": [["name", "in", [
+        "Vehicle-vehicle_category",
+        "Vehicle-required_driver_clearance",
+        "Vehicle-hourly_operating_cost",
+        "Vehicle-maintenance_hold",
+        "Purchase Order-event_code",
+        "Employee-driver_clearance_status",
+        "Quotation-transport_mode",
+        "Sales Order-transport_mode",
+        "Rental Reservation-transport_mode",
+        "Rental Reservation-assigned_vehicle",
+        "Rental Reservation-assigned_driver",
+        "Rental Reservation-allocated_transport_cost",
+        "Rental Reservation-include_site_install",
+        "Item-is_subhire_only",
+        "Item-requires_install",
+        "Item-install_mins",
+        "Item-recovery_mins",
+    ]]],
+}]
 doc_events = {
     "Item": {"on_update": "equipment_rental.events.item.sync_rental_item_prices"},
     "Sales Order": {"validate": ["equipment_rental.events.sales.apply_rental_pricing_and_crew", "equipment_rental.bond_accounting.sync_bond_and_risk_flags"], "on_submit": "equipment_rental.commercial_sync.on_sales_order_submit", "on_cancel": "equipment_rental.commercial_sync.on_sales_order_cancel"},
@@ -48,6 +70,7 @@ app_logo_url = "/assets/equipment_rental/images/rental-icon.svg"
 
 
 doc_events.setdefault("Task", {}).setdefault("on_update", []).append("equipment_rental.project_tasks.sync_task_to_rental_reservation")
+doc_events.setdefault("Rental Reservation", {}).setdefault("before_validate", []).append("equipment_rental.rental_hooks.default_include_site_install")
 doc_events.setdefault("Rental Reservation", {}).setdefault("before_validate", []).append("equipment_rental.project_tasks.expand_project_dates_for_rental")
 
 # 3WAY_SYNC_START

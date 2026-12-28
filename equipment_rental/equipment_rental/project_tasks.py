@@ -7,9 +7,9 @@ def _compute_item_mins(res_doc):
     for row in (res_doc.items or []):
         qty = flt(row.qty)
         if not row.item_code or qty <= 0: continue
-        v = frappe.db.get_value("Item", row.item_code, ["prep_mins_per_unit","install_mins_per_unit","recovery_mins_per_unit","checkin_mins_per_unit"], as_dict=True) or {}
-        prep_m += qty * flt(v.get("prep_mins_per_unit")); inst_m += qty * flt(v.get("install_mins_per_unit"))
-        rec_m += qty * flt(v.get("recovery_mins_per_unit")); chk_m += qty * flt(v.get("checkin_mins_per_unit"))
+        v = frappe.db.get_value("Item", row.item_code, ["prep_mins_per_unit","install_mins","recovery_mins","checkin_mins_per_unit"], as_dict=True) or {}
+        prep_m += qty * flt(v.get("prep_mins_per_unit")); inst_m += qty * flt(v.get("install_mins"))
+        rec_m += qty * flt(v.get("recovery_mins")); chk_m += qty * flt(v.get("checkin_mins_per_unit"))
     return round(prep_m, 1), round(inst_m, 1), round(rec_m, 1), round(chk_m, 1)
 
 def _sub_work_hrs(anchor, hrs, ot, ct):
@@ -66,16 +66,19 @@ def ensure_rental_project_and_tasks(doc, method=None):
     ds = lo - timedelta(hours=dh / 2.0); de = lo + timedelta(hours=dh / 2.0)
     pe = _sub_work_hrs(ds if out_d else lo, buf, ot, ct)
     ps = _sub_work_hrs(pe, ph, ot, ct)
-    ks, ke = se, (se + timedelta(hours=kh)) if in_d else se
+    recovery_hrs = round(rm / 60.0, 2)
+    pickup_hrs = round(kh + recovery_hrs, 2)
+    ks, ke = se, (se + timedelta(hours=pickup_hrs)) if in_d else se
     cs = _next_work_shift(ke, ot, ct); ce = cs + timedelta(hours=ch)
     specs = [("PREP", f"[PREP] {doc.name} - {doc.customer}", ph, ps, pe)]
     if out_d:
         specs.append(("DELIVERY-1", f"[DELIVERY 1/2] {doc.name} - {doc.customer} (30m Pack · 30m Drive -> Arr {lo.strftime('%I:%M %p').lstrip('0')} · 1h Unload/Ret · Truck 1)", dh, ds, de))
         specs.append(("DELIVERY-2", f"[DELIVERY 2/2] {doc.name} - {doc.customer} (30m Pack · 30m Drive -> Arr {lo.strftime('%I:%M %p').lstrip('0')} · 1h Unload/Ret · Truck 1)", dh, ds, de))
-    if im > 0: ih = round(im/60.0,2); specs.append(("INSTALL", f"[INSTALL] {doc.name} - {doc.customer}", ih, lo, lo+timedelta(hours=ih)))
-    if rm > 0: rh = round(rm/60.0,2); specs.append(("RECOVERY", f"[RECOVERY] {doc.name} - {doc.customer}", rh, se-timedelta(hours=rh), se))
+        if getattr(doc, "include_site_install", 0) and im > 0:
+            ih = round(im / 60.0, 2)
+            specs.append(("INSTALL", f"[INSTALL] {doc.name} - {doc.customer}", ih, de, de + timedelta(hours=ih)))
     if in_d:
-        specs.append(("PICKUP-1", f"[PICKUP 1/2] {doc.name} - {doc.customer} (Truck 1)", kh, ks, ke))
+        specs.append(("PICKUP-1", f"[PICKUP 1/2] {doc.name} - {doc.customer} (Truck 1)", round(kh + recovery_hrs, 2), ks, ke))
         specs.append(("PICKUP-2", f"[PICKUP 2/2] {doc.name} - {doc.customer} (Truck 1)", kh, ks, ke))
     specs.append(("CHECK-IN", f"[CHECK-IN] {doc.name} - {doc.customer}", ch, cs, ce))
     frappe.db.set_value("Project", pn, {"expected_start_date":min(getdate(ps),getdate(cs)),"expected_end_date":max(getdate(pe),getdate(ce))}, update_modified=False)
@@ -117,9 +120,10 @@ def get_reservation_task_badges(reservation_name):
     flt_d = {"project": res.project} if getattr(res,"project",None) else {"rental_reservation": res.name}
     for t in frappe.get_all("Task", filters=flt_d, fields=["subject","status"]):
         if t.status == "Completed":
-            for tag in ("PREP","INSTALL","RECOVERY","CHECK-IN"):
+            for tag in ("PREP","INSTALL","CHECK-IN"):
                 if (t.subject or "").upper().startswith(f"[{tag}]"): done.add(tag)
-    return {"prep":{"mins":pm,"done":"PREP" in done},"install":{"mins":im,"done":"INSTALL" in done,"visible":im>0},"recovery":{"mins":rm,"done":"RECOVERY" in done,"visible":rm>0},"checkin":{"mins":cm,"done":"CHECK-IN" in done}}
+            if (t.subject or "").upper().startswith("[PICKUP 1/2]"): done.add("RECOVERY")
+    return {"prep":{"mins":pm,"done":"PREP" in done},"install":{"mins":im,"done":"INSTALL" in done,"visible":bool(getattr(res,"include_site_install",0) and im>0)},"recovery":{"mins":rm,"done":"RECOVERY" in done,"visible":rm>0},"checkin":{"mins":cm,"done":"CHECK-IN" in done}}
 
 
 def sync_task_to_rental_reservation(doc, method=None):
@@ -133,11 +137,18 @@ def sync_task_to_rental_reservation(doc, method=None):
     frappe.flags.in_rental_sync = True
     try:
         rr = frappe.get_doc("Rental Reservation", doc.rental_reservation)
-        from datetime import timedelta
-        from frappe.utils import get_datetime
-        # Delivery/Pickup block is centered (lo - 1h to lo + 1h), so on-site arrival is scheduled_start_dt + 1h
-        new_dt = get_datetime(doc.scheduled_start_dt) + timedelta(hours=1)
-        field = "load_out_datetime" if "[DELIVERY" in subj else "show_end_datetime"
+        start = get_datetime(doc.scheduled_start_dt)
+        if "[DELIVERY" in subj:
+            duration = flt(getattr(doc, "expected_time", 0))
+            if not duration and doc.scheduled_end_dt:
+                duration = (
+                    get_datetime(doc.scheduled_end_dt) - start
+                ).total_seconds() / 3600.0
+            new_dt = start + timedelta(hours=duration / 2.0)
+            field = "load_out_datetime"
+        else:
+            new_dt = start
+            field = "show_end_datetime"
         if str(rr.get(field) or "")[:16] != str(new_dt)[:16]:
             rr.set(field, new_dt)
             if rr.project and frappe.db.exists("Project", rr.project):
