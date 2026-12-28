@@ -3,7 +3,7 @@ app_title = "Equipment Rental"
 app_publisher = "Monart"
 app_description = "Equipment Rental and Event Logistics"
 app_email = "admin@example.com"
-app_license = "MIT"
+app_license = "gpl-3.0"
 after_install = "equipment_rental.setup.install.after_install"
 doc_events = {
     "Item": {"on_update": "equipment_rental.events.item.sync_rental_item_prices"},

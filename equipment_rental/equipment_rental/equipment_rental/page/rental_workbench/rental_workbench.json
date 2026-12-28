@@ -1,0 +1,8 @@
+{
+ "creation": "2026-12-05 09:00:00.000000", "docstatus": 0, "doctype": "Page", "icon": "fa fa-clock-o",
+ "idx": 0, "modified": "2026-12-05 09:00:00.000000", "modified_by": "Administrator",
+ "module": "Equipment Rental", "name": "rental-workbench", "owner": "Administrator",
+ "page_name": "rental-workbench", "standard": "Yes", "system_page": 0,
+ "title": "Rental & Delivery Workbench",
+ "roles": [{ "role": "System Manager" }, { "role": "Stock User" }, { "role": "Projects User" }]
+}
